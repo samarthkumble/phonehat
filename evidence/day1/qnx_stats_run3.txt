@@ -1,0 +1,15 @@
+# `cat /dev/phonehat/stats` on QNX 8.0 (x86_64 QEMU guest, KVM, Windows 11 + WSL2 host)
+# 9 Dec 2026, phone on Wi-Fi hotspot, phonehatd v1 (before /dev/phonehat/events was added)
+samples 1553
+missed 0
+stream_resets 0
+gaps_over_50ms 126
+gaps_over_100ms 65
+max_gap_ms 577.8
+stale_now 1
+stale_events 112
+hits 31
+hit_processing_us avg 660.7 max 3939.0
+watchdog_ticks 13940
+watchdog_late_over_1ms 29
+watchdog_jitter_max_us 50618.4
