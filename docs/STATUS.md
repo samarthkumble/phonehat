@@ -3,6 +3,20 @@
 The project's memory: where things stand, how to restart, what was decided and why. Updated at the end of each
 work session.
 
+## Status (10 Dec 2026, afternoon): submission prep
+
+- Codelab (`docs/CODELAB.md`), start script, Devpost text, gallery images and a full video draft done.
+  The draft has placeholders for two real clips Samarth records tonight: A (friend films the drumming, about 30 s)
+  and B (screen + mic: hog at priority 12 while drumming, about 60 s). Saved as `clipA.mp4` and `clipB.mp4` in Downloads\phonehat.
+- Video project backup: `Downloads\phonehat\submission\video-project.tgz` (scripts, voice-over, scenes).
+  Voice: Kokoro TTS (am_michael), model files from github.com/thewh1teagle/kokoro-onnx releases.
+  Finish: `python3 clips.py A clipA.mp4 START END`, `python3 clips.py B clipB.mp4 START END HOG_AT`, then
+  `python3 assemble.py clips`.
+- Verified by screenshots: under a priority-12 hog, QNX Screen freezes (it composites at ordinary priority)
+  and catches up afterwards; hit decisions and UDP replies continue. The codelab says so.
+- Screen can wedge if a Screen client is killed while blocked on it (seen once): restart QNX.
+- QNX can be restarted by the helper: kill the qemu pid, then `setsid script -qfc "...mkqnximage --run" /tmp/qnx_console.log`.
+
 ## Status (10 Dec 2026, day 2)
 
 - **i2c-phonehat** built on QNX's I2C framework (`libi2c-master` + `-lsecpol`), `--u 9` → `/dev/i2c9`; plain
