@@ -56,3 +56,11 @@ What this shows:
 `<hw/i2c.h>` devctls, opened `/dev/i2c9` (served by `i2c-phonehat`), read `WHO_AM_I = 0x68`, woke the chip,
 set ±4 g / ±500 °/s and streamed accelerometer values from the replayed phone session. Gyro read 0 because that
 recording predates gyro forwarding.
+
+### Live phone through the I2C chip
+
+[`day2/live_phone_i2c_gyro.txt`](day2/live_phone_i2c_gyro.txt): the phone (Wi-Fi hotspot) streamed accelerometer
+and gyroscope data; `mpu6050_demo` read 100 samples from `/dev/i2c9` while the phone was twisted and swung.
+Gyro values reach the ±500 °/s full-scale range that the demo selected and clip there (`-500.3`), as a real
+MPU-6050 does. In the same session `phonehatd` received 713 samples with 0 missed, decided 23 hits and woke
+the Screen drum pad 23 times through `/dev/phonehat/events` (`events_delivered 23`).
