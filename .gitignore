@@ -8,3 +8,7 @@ qnx/phonehat_pad
 __pycache__/
 # live logs (copy finished runs into evidence/)
 bridge/spike_log.csv
+qnx/i2c-phonehat
+qnx/mpu6050_demo
+qnx/phonehat_hog
+qnx/phonehat_replay

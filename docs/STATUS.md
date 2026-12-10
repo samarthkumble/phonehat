@@ -3,6 +3,15 @@
 The project's memory: where things stand, how to restart, what was decided and why. Updated at the end of each
 work session.
 
+## Status (10 Dec 2026, day 2)
+
+- **i2c-phonehat** built on QNX's I2C framework (`libi2c-master` + `-lsecpol`), `--u 9` → `/dev/i2c9`; plain
+  `mpu6050_demo` reads WHO_AM_I 0x68 and live accel. Gyro now forwarded by the bridge (8-field UDP).
+- **Real-time test done** (evidence/README.md, day 2): priority 22 under full CPU load keeps all 3,574 samples and
+  69/69 hits; priority 10 loses everything.
+- Helper runner + SSH: Claude runs builds and QNX commands via `runner.sh` jobs; QNX login is `qnxuser` with key,
+  `sudo` works without password. Root key login is refused by sshd.
+
 ## Status (9 Dec 2026, end of day 1)
 
 - End-to-end loop working: phone (Chrome, Wi-Fi hotspot) → `bridge/bridge.py` (WSL2 Ubuntu) → UDP →
@@ -26,7 +35,7 @@ work session.
 
 ## Restart checklist
 
-1. Ubuntu window A: `cd ~/qnx800/images/qemu/qemu && mkqnximage --run`, log in root/root, then
+1. Ubuntu window A: `source ~/qnx800/qnxsdp-env.sh` (new windows need it), then `cd ~/qnx800/images/qemu/qemu && mkqnximage --run`, log in root/root, then
    `~qnxuser/phonehatd &` and `~qnxuser/phonehat_pad &`
 2. Ubuntu window B: `cd ~/phonehat/spike && QNX_ADDR=192.168.122.146:5005 bash run.sh`
 3. Phone: laptop on the phone's hotspot; open `https://<laptop-ip>:8443` in the **address bar**, Advanced → Proceed,
@@ -62,7 +71,7 @@ work session.
 
 | Day | Work |
 |---|---|
-| Thu 10 Dec | Virtual I2C bus with an emulated MPU-6050 (QNX `hw/i2c.h` devctls) so unmodified MPU-6050 client code reads the phone; CPU-hog test (load at lower priority, hit latency unaffected) |
+| Thu 10 Dec | DONE: i2c-phonehat (QNX I2C framework) + mpu6050_demo; real-time test A/B/C/A2. Next: live phone gyro check, pad under load for the video |
 | Fri 11 Dec | Start `phonehatd` under SLM, add a security policy; Wi-Fi power-save on/off comparison (one change at a time) |
 | Sat 12 Dec | Pre-registered evaluation run → results table |
 | Sun 13 Dec | Codelab (tutorial bonus), README, demo video < 3 min |

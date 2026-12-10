@@ -2,11 +2,12 @@
  * phonehatd - PhoneHAT resource manager for QNX 8.0
  *
  * Turns a phone into a QNX sensor device. Motion samples arrive as UDP datagrams
- * ("seq,t_phone_ms,ax,ay,az" in m/s^2) and are published as:
+ * ("seq,t_phone_ms,ax,ay,az[,gx,gy,gz]", m/s^2 and deg/s) and are published as:
  *   /dev/phonehat/imu    latest sample, its age, and a stale flag
  *   /dev/phonehat/stats  delivery and timing counters (evidence)
  *   /dev/phonehat/events a read() blocks until the next drum hit, then returns one line
  *                        (the resource manager holds the client's reply until QNX decides a hit)
+ *   shared memory /phonehat_imu  latest sample for i2c-phonehat (emulated MPU-6050 on /dev/i2cN)
  *
  * QNX features used:
  *   - resource manager (resmgr_attach, iofunc) so any program can `cat` or read() the phone
@@ -35,6 +36,8 @@
 #include <sys/iofunc.h>
 #include <sys/neutrino.h>
 #include <sys/socket.h>
+#include <sys/mman.h>
+#include "phonehat_shm.h"
 
 static int    opt_port = 5005;
 static double opt_hit_g = 2.2;      /* swing threshold in g */
@@ -48,7 +51,7 @@ static pthread_mutex_t mtx = PTHREAD_MUTEX_INITIALIZER;
 static struct {
     int have;
     unsigned seq;
-    double t_phone, ax, ay, az, g;
+    double t_phone, ax, ay, az, g, gx, gy, gz;
     uint64_t rx_ns;
 } cur;
 static struct {
@@ -59,6 +62,7 @@ static struct {
 } st;
 
 static iofunc_attr_t imu_attr, stats_attr, events_attr;
+static phonehat_shm_t *shm;   /* latest sample for other drivers (i2c-phonehat) */
 
 /* clients blocked in read() on /dev/phonehat/events, waiting for the next hit */
 #define MAX_WAITERS 16
@@ -80,8 +84,10 @@ static int format_imu(char *b, size_t n) {
     if (!cur.have)
         len = snprintf(b, n, "no data yet\n");
     else
-        len = snprintf(b, n, "seq %u t_phone_ms %.1f age_ms %.1f ax %.3f ay %.3f az %.3f g %.2f stale %d\n",
-                       cur.seq, cur.t_phone, (t - cur.rx_ns) / 1e6, cur.ax, cur.ay, cur.az, cur.g, st.stale);
+        len = snprintf(b, n, "seq %u t_phone_ms %.1f age_ms %.1f ax %.3f ay %.3f az %.3f g %.2f "
+                       "gx %.1f gy %.1f gz %.1f stale %d\n",
+                       cur.seq, cur.t_phone, (t - cur.rx_ns) / 1e6, cur.ax, cur.ay, cur.az, cur.g,
+                       cur.gx, cur.gy, cur.gz, st.stale);
     pthread_mutex_unlock(&mtx);
     return len < (int)n ? len : (int)n - 1;
 }
@@ -204,8 +210,9 @@ static void *rx_thread(void *arg) {
         uint64_t t_rx = now_ns();
         buf[n] = 0;
         unsigned seq;
-        double tph, ax, ay, az;
-        if (sscanf(buf, "%u,%lf,%lf,%lf,%lf", &seq, &tph, &ax, &ay, &az) != 5) continue;
+        double tph, ax, ay, az, gx = 0, gy = 0, gz = 0;
+        int nf = sscanf(buf, "%u,%lf,%lf,%lf,%lf,%lf,%lf,%lf", &seq, &tph, &ax, &ay, &az, &gx, &gy, &gz);
+        if (nf != 5 && nf != 8) continue;
         double g = sqrt(ax * ax + ay * ay + az * az) / 9.81;
 
         pthread_mutex_lock(&mtx);
@@ -219,6 +226,13 @@ static void *rx_thread(void *arg) {
         }
         cur.have = 1; cur.seq = seq; cur.t_phone = tph;
         cur.ax = ax; cur.ay = ay; cur.az = az; cur.g = g; cur.rx_ns = t_rx;
+        cur.gx = gx; cur.gy = gy; cur.gz = gz;
+        if (shm) {
+            phonehat_shm_write_begin(shm);
+            shm->have = 1; shm->seq = seq; shm->rx_ns = t_rx;
+            shm->ax = ax; shm->ay = ay; shm->az = az; shm->gx = gx; shm->gy = gy; shm->gz = gz;
+            phonehat_shm_write_end(shm);
+        }
         st.samples++;
         st.stale = 0;
         pthread_mutex_unlock(&mtx);
@@ -285,6 +299,16 @@ int main(int argc, char **argv) {
         perror("resmgr_attach (run as root)");
         return 1;
     }
+
+    /* shared memory for i2c-phonehat; optional, phonehatd works without it */
+    int sfd = shm_open(PHONEHAT_SHM_NAME, O_CREAT | O_RDWR, 0644);
+    if (sfd != -1 && ftruncate(sfd, sizeof(phonehat_shm_t)) == 0) {
+        shm = mmap(NULL, sizeof(phonehat_shm_t), PROT_READ | PROT_WRITE, MAP_SHARED, sfd, 0);
+        if (shm == MAP_FAILED) shm = NULL;
+        else memset(shm, 0, sizeof *shm);
+    }
+    if (sfd != -1) close(sfd);
+    if (!shm) fprintf(stderr, "phonehatd: shared memory unavailable, i2c-phonehat will see no data\n");
 
     /* watchdog: a 10 ms timer that sends a pulse to our own channel */
     int code = pulse_attach(dpp, MSG_FLAG_ALLOC_PULSE, 0, tick_handler, NULL);

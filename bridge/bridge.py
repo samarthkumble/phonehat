@@ -67,9 +67,11 @@ async def handler(ws, path=None):
             arrivals.append(now)
             ax, ay, az = m["a"]
             g = (ax * ax + ay * ay + az * az) ** 0.5 / 9.81
-            log.write(f"{time.time():.4f},{m['seq']},{m['t']:.2f},{ax:.3f},{ay:.3f},{az:.3f}\n")
+            ra, rb, rg = (m.get("g") or [0, 0, 0])[:3]
+            log.write(f"{time.time():.4f},{m['seq']},{m['t']:.2f},{ax:.3f},{ay:.3f},{az:.3f},{rb:.2f},{rg:.2f},{ra:.2f}\n")
             if udp:
-                udp.sendto(f"{m['seq']},{m['t']:.2f},{ax:.3f},{ay:.3f},{az:.3f}".encode(), qnx_addr)
+                gx, gy, gz = (m.get("g") or [0, 0, 0])[:3]   # rotationRate alpha(z), beta(x), gamma(y) deg/s
+                udp.sendto(f"{m['seq']},{m['t']:.2f},{ax:.3f},{ay:.3f},{az:.3f},{gy:.2f},{gz:.2f},{gx:.2f}".encode(), qnx_addr)
                 sent_t[m["seq"]] = now
                 if len(sent_t) > 4000:
                     sent_t.pop(next(iter(sent_t)))

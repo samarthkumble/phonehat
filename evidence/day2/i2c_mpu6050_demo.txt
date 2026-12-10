@@ -1,0 +1,31 @@
+crw-rw----  1 root root 0,   1 2026-12-10 08:40 /dev/i2c9
+== replay a recorded phone session while an ordinary MPU-6050 reader runs
+/dev/i2c9: speed modes 0x3, address modes 0x2
+WHO_AM_I = 0x68 (MPU-6050)
+accel g  x  +0.00 y  +0.14 z  +0.13 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.33 y  -0.56 z  +2.35 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.29 y  +0.15 z  +0.96 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.39 y  +0.38 z  +1.95 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.19 y  +0.35 z  +2.16 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.19 y  +0.10 z  +1.24 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.05 y  +0.05 z  +0.58 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  +0.04 y  +0.16 z  +0.22 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.05 y  -0.18 z  +0.66 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.08 y  +0.19 z  +0.18 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.35 y  +0.07 z  +2.03 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.35 y  +0.32 z  +2.36 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.30 y  +0.29 z  +1.18 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.05 y  +0.18 z  +0.70 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  +0.01 y  +0.24 z  +0.31 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  +0.16 y  +0.24 z  +0.12 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.07 y  +0.16 z  +0.21 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.17 y  -0.06 z  +2.41 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.08 y  +0.30 z  +2.17 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.09 y  +0.02 z  +1.27 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  +0.00 y  +0.07 z  +0.38 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  +0.12 y  +0.21 z  +0.14 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  +0.13 y  +0.28 z  +0.02 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  -0.09 y  +0.08 z  +0.49 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+accel g  x  +0.09 y  +0.18 z  -0.05 | gyro deg/s x    +0.0 y    +0.0 z    +0.0 | temp 25.0 C
+== imu
+seq 281 t_phone_ms 4682.7 age_ms 2.8 ax -0.800 ay -0.700 az 16.200 g 1.65 gx 0.0 gy 0.0 gz 0.0 stale 0

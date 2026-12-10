@@ -1,0 +1,16 @@
+samples 3574
+missed 0
+stream_resets 0
+gaps_over_50ms 1
+gaps_over_100ms 1
+max_gap_ms 6333.7
+stale_now 1
+stale_events 2
+hits 69
+hit_processing_us avg 31.6 max 62.1
+events_delivered 0
+event_waiters_now 0
+udp_reply_us_max 636.2
+watchdog_ticks 6811
+watchdog_late_over_1ms 8
+watchdog_jitter_max_us 1340.5
