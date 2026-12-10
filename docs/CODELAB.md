@@ -176,8 +176,13 @@ thread, but it completely starves a priority-10 one. Try it live: start the hog 
 priority 20, so it keeps flashing while your shell freezes:
 
 ```sh
-sudo ~/phonehat_hog -p 15 -t 20
+sudo ~/phonehat_hog -p 12 -t 20
 ```
+
+Why 12 for the live demo: QNX's display server (`screen`) has threads at priorities 10, 15 and 20
+(`pidin -F "%a %N %p" | grep screen`). A hog at 12 starves every ordinary program but leaves the display and
+the drum driver running, so you can watch the result. Check what your own system runs at before choosing
+priorities.
 
 > In a VM the host can still pause QNX's virtual CPUs, which is why the worst case under load grows. QNX
 > controls scheduling inside the VM, not the host underneath it.
