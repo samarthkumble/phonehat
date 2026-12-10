@@ -172,17 +172,20 @@ Our results (QNX in a VM on a laptop, see `evidence/`):
 | A2 | 3,574 / 3,574 | 69 |
 
 QNX's scheduler always runs the highest-priority ready thread. A priority-15 hog can't delay a priority-22
-thread, but it completely starves a priority-10 one. Try it live: start the hog while you drum. The pad runs at
-priority 20, so it keeps flashing while your shell freezes:
+thread, but it completely starves a priority-10 one. Try it live while you drum:
 
 ```sh
 sudo ~/phonehat_hog -p 12 -t 20
 ```
 
-Why 12 for the live demo: QNX's display server (`screen`) has threads at priorities 10, 15 and 20
-(`pidin -F "%a %N %p" | grep screen`). A hog at 12 starves every ordinary program but leaves the display and
-the drum driver running, so you can watch the result. Check what your own system runs at before choosing
-priorities.
+Your shell freezes, and so does the drum pad on screen: QNX's display server (`screen`) does its compositing
+in threads at ordinary priority (`pidin -F "%a %N %p" | grep screen` shows 10, 15 and 20), and the pad can only
+draw through it. **But keep listening to the phone: it keeps drumming.** Hit decisions run in `phonehatd` at
+22, and the network stack (`io-sock`) at 21, so the decision travels back to the phone while everything else
+waits. When the hog ends, the pad catches up and its tiles show every hit that happened during the freeze.
+
+That is the real lesson of priorities: a system is only as real-time as the slowest thing in the path you
+care about. Put the whole path (input, decision, output) above the load, and measure it.
 
 > In a VM the host can still pause QNX's virtual CPUs, which is why the worst case under load grows. QNX
 > controls scheduling inside the VM, not the host underneath it.
