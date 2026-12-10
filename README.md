@@ -9,8 +9,8 @@ driver, built on QNX's own I2C framework, presents the phone as an **MPU-6050 ac
 The showcase is **air drums**: swing the phone like a drumstick, QNX detects the hit, the drum pad on QNX's
 screen flashes and the phone plays the sound.
 
-> Status: work in progress for the [QNX Global Hackathon](https://qnx.devpost.com/) (Low-level Software).
-> Day 1 (9 Dec 2026): end-to-end loop working on QNX 8.0. See [evidence/](evidence/).
+> Built for the [QNX Global Hackathon](https://qnx.devpost.com/) (Low-level Software).
+> **New to QNX? Start with the [codelab](docs/CODELAB.md)**: about 90 minutes from nothing to your phone on `/dev/i2c9`.
 
 ## How it works
 
@@ -36,7 +36,7 @@ flowchart LR
 | `qnx/i2c_phonehat.c` | I2C bus driver: emulated MPU-6050 at 0x68 (WHO_AM_I, sleep/wake, ±2–16 g and ±250–2000 °/s ranges, data-ready flag) fed from shared memory | QNX I2C framework hardware interface (`i2c_master_getfuncs`, `libi2c-master`, security-policy-aware resmgr), POSIX shared memory |
 | `qnx/mpu6050_demo.c` | An ordinary MPU-6050 reader; knows nothing about phones | `<hw/i2c.h>` `DCMD_I2C_SENDRECV`/`DCMD_I2C_SEND` |
 | `qnx/phonehat_replay.c`, `qnx/phonehat_hog.c`, `qnx/tests/rt_test.sh` | Repeatable input from a recorded session with per-hit latency; CPU load at a chosen priority; the real-time test | `clock_nanosleep(TIMER_ABSTIME)`, SCHED_FIFO |
-| `qnx/phonehat_pad.c` | Drum pad on QNX's display: flashes on each hit, live motion bar (red when stale), one tile per hit | Screen API (`libscreen`), blocking `read()` on `/dev/phonehat/events` |
+| `qnx/phonehat_pad.c` | Drum pad on QNX's display (`-P 20` keeps it drawing under CPU load): flashes on each hit, live motion bar (red when stale), one tile per hit | Screen API (`libscreen`), blocking `read()` on `/dev/phonehat/events` |
 | `bridge/bridge.py` | Serves the phone page over HTTPS, receives motion over a secure WebSocket, forwards to QNX over UDP, relays QNX's hits back | runs on the host (Linux) |
 | `bridge/phone.html` | Streams accelerometer data, plays the drum sound and flashes on QNX's command | browser |
 
@@ -79,10 +79,9 @@ Tested with **QNX SDP 8.0** (QNX Software Center, Linux host), target **x86_64**
    ```
    On QNX, as root (or with `sudo` as `qnxuser`):
    ```sh
-   ~qnxuser/phonehatd &
-   ~qnxuser/phonehat_pad &
-   ~qnxuser/i2c-phonehat --u 9        # creates /dev/i2c9
-   ~qnxuser/mpu6050_demo /dev/i2c9
+   ~qnxuser/phonehat_start.sh         # phonehatd, i2c-phonehat (/dev/i2c9), drum pad at priority 20
+   sudo ~qnxuser/mpu6050_demo /dev/i2c9
+   sudo ~qnxuser/phonehat_hog -p 15 -t 20   # saturate every CPU; the drum keeps working
    ```
 3. **Start the bridge** on the host (needs `python3-websockets` and `openssl`; `run.sh` installs them):
    ```bash

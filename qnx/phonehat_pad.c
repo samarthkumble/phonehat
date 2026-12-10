@@ -15,6 +15,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <sched.h>
 #include <screen/screen.h>
 
 static volatile uint64_t flash_until_ns;
@@ -68,7 +69,15 @@ static void rect(screen_context_t ctx, screen_buffer_t buf, int x, int y, int w,
     screen_fill(ctx, buf, a);
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+    /* -P prio: run the pad at a real-time priority so it keeps drawing under CPU load */
+    int prio = 0, c;
+    while ((c = getopt(argc, argv, "P:")) != -1)
+        if (c == 'P') prio = atoi(optarg);
+    if (prio > 0) {
+        struct sched_param sp = { .sched_priority = prio };
+        pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+    }
     screen_context_t ctx;
     screen_window_t win;
     if (screen_create_context(&ctx, SCREEN_APPLICATION_CONTEXT)) { perror("screen_create_context"); return 1; }
@@ -83,11 +92,19 @@ int main(void) {
     int size[2] = {0, 0};
     screen_get_window_property_iv(win, SCREEN_PROPERTY_BUFFER_SIZE, size);
     int W = size[0], H = size[1];
-    printf("phonehat_pad: window %dx%d, waiting for hits on /dev/phonehat/events\n", W, H);
+    printf("phonehat_pad: window %dx%d, priority %d, waiting for hits on /dev/phonehat/events\n", W, H, prio ? prio : 10);
     fflush(stdout);
 
     pthread_t th;
-    pthread_create(&th, NULL, hit_thread, NULL);
+    pthread_attr_t ta;
+    pthread_attr_init(&ta);
+    if (prio > 0) {   /* the hit waiter gets the same real-time priority */
+        struct sched_param sp = { .sched_priority = prio };
+        pthread_attr_setinheritsched(&ta, PTHREAD_EXPLICIT_SCHED);
+        pthread_attr_setschedpolicy(&ta, SCHED_FIFO);
+        pthread_attr_setschedparam(&ta, &sp);
+    }
+    pthread_create(&th, &ta, hit_thread, NULL);
 
     for (;;) {
         double g = 0; int stale = 1;
