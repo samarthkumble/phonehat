@@ -10,6 +10,8 @@ The showcase is **air drums**: swing the phone like a drumstick, QNX detects the
 screen flashes and the phone plays the sound.
 
 > Built for the [QNX Global Hackathon](https://qnx.devpost.com/) (Low-level Software).
+> **Demo video (2:41): https://youtu.be/959_YIyZLd4**
+>
 > **New to QNX? Start with the [codelab](docs/CODELAB.md)**: about 90 minutes from nothing to your phone on `/dev/i2c9`.
 
 ## How it works
